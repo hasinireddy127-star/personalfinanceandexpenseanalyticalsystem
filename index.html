@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<section class="hero text-center">
+  <div class="container">
+    <h1 class="display-4 fw-bold">Take Control of Your Finances</h1>
+    <p class="lead my-4">Track your income, manage your expenses, understand your spending habits, and improve your financial health.</p>
+    <a href="{{ url_for('register') }}" class="btn btn-teal btn-lg me-2">Get Started</a>
+    <a href="{{ url_for('login') }}" class="btn btn-outline-light btn-lg">Login</a>
+  </div>
+</section>
+
+<section id="features" class="container py-5">
+  <h2 class="text-center page-title mb-4">Features</h2>
+  <div class="row g-4">
+    {% for icon, title, text in [
+      ('bi-wallet2','Income Tracking','Record salary, freelance work, scholarships and every other income source.'),
+      ('bi-cart-check','Expense Management','Log expenses by category and edit or delete them whenever you need.'),
+      ('bi-bar-chart-line','Financial Analytics','See savings rate, expense ratio and interactive charts of your spending.'),
+      ('bi-shield-check','Risk Assessment','Get an educational risk level with personalised recommendations.')] %}
+    <div class="col-md-6 col-lg-3">
+      <div class="card h-100 text-center p-4">
+        <div><span class="feature-icon mb-3"><i class="bi {{ icon }}"></i></span></div>
+        <h5>{{ title }}</h5><p class="text-muted mb-0">{{ text }}</p>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<section id="about" class="container pb-4">
+  <h2 class="text-center page-title mb-4">How It Works</h2>
+  <div class="row g-4 text-center">
+    {% for t in ['Create Account','Add Transactions','Analyze Finances','Improve Financial Health'] %}
+    <div class="col-6 col-lg-3">
+      <span class="step-num mb-2">{{ loop.index }}</span><h6 class="mt-2">{{ t }}</h6>
+    </div>
+    {% endfor %}
+  </div>
+  <p class="text-center text-muted mt-4 mb-0">FinTrack is a college Full Stack Development project built with Flask, SQLite, Bootstrap and Chart.js.</p>
+</section>
+{% endblock %}

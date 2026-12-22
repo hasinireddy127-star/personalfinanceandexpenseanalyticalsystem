@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% macro catlist(items, limit) %}
+  {% for c in items[:limit] %}
+  <div class="cat-row mb-3">
+    <div class="d-flex justify-content-between small mb-1">
+      <span><span class="dot me-2" style="background:{{ c.color }}"></span>{{ c.name }}</span>
+      <span class="fw-semibold">{{ c.total|inr }} <span class="text-muted">· {{ c.pct }}%</span></span></div>
+    <div class="bar"><span style="width:{{ c.pct }}%;background:{{ c.color }}"></span></div>
+  </div>
+  {% else %}<p class="text-muted small mb-0">No expenses recorded yet.</p>{% endfor %}
+{% endmacro %}
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div><h2 class="page-title mb-0">Hello, {{ session.user_name.split()[0] }} 👋</h2>
+      <span class="text-muted">Here is your financial overview.</span></div>
+    <div class="d-flex gap-2">
+      <a href="{{ url_for('add_income') }}" class="btn btn-teal"><i class="bi bi-plus-lg"></i> Add Income</a>
+      <a href="{{ url_for('add_expense') }}" class="btn btn-gold"><i class="bi bi-dash-lg"></i> Add Expense</a>
+    </div>
+  </div>
+
+  <div class="row g-3">
+    <!-- Card: current balance -->
+    <div class="col-lg-5">
+      <div class="card balance-card p-4 h-100">
+        <div class="d-flex justify-content-between align-items-start">
+          <span class="sub fw-semibold">Current Balance</span>
+          <span class="pill pill-{{ s.status_class }}">{{ s.status }}</span></div>
+        <div class="big my-2">{{ s.balance|inr }}</div>
+        <div class="sub">{{ s.income|inr }} income − {{ s.expenses|inr }} expenses</div>
+        {% set pct = [[s.savings_pct / 30 * 100, 0]|max, 100]|min %}
+        <div class="mt-4">
+          <div class="d-flex justify-content-between sub mb-1"><span>Savings progress</span><span>{{ s.savings_pct }}% of 30% goal</span></div>
+          <div class="progress"><div class="progress-bar" style="width:{{ pct }}%"></div></div>
+        </div>
+        <div class="sub mt-3"><i class="bi bi-heart-pulse"></i> {{ s.status_text }}</div>
+      </div>
+    </div>
+    <!-- Cards: income, expenses, savings rate, transactions, status -->
+    <div class="col-lg-7"><div class="row g-3 row-cols-1 row-cols-sm-2 h-100">
+      {% for label, value, icon, ic in [
+        ('Total Income', s.income|inr, 'bi-arrow-down-left', 'ic-green'),
+        ('Total Expenses', s.expenses|inr, 'bi-arrow-up-right', 'ic-red'),
+        ('Savings Rate', s.savings_pct ~ '%', 'bi-piggy-bank', 'ic-gold'),
+        ('Total Transactions', s.count, 'bi-receipt', 'ic-blue')] %}
+      <div class="col"><div class="card stat-card p-3 h-100"><div class="d-flex justify-content-between align-items-center">
+        <div><div class="label">{{ label }}</div><div class="value">{{ value }}</div></div>
+        <div class="stat-icon {{ ic }}"><i class="bi {{ icon }}"></i></div></div></div></div>
+      {% endfor %}
+      <div class="col-12"><div class="card stat-card p-3"><div class="d-flex justify-content-between align-items-center">
+        <div><div class="label">Financial Status</div>
+          <div class="value mb-1">{{ s.status }}</div><span class="pill pill-{{ s.status_class }}">{{ s.status_text }}</span></div>
+        <div class="stat-icon ic-gray"><i class="bi bi-activity"></i></div></div></div></div>
+    </div></div>
+  </div>
+
+  <div class="row g-3 mt-1">
+    <div class="col-lg-8"><div class="card p-4 h-100">
+      <div class="mb-3"><h5 class="card-title-sm">Cash flow over time</h5><div class="card-sub">Income and spending by month</div></div>
+      <div class="chart-box"><canvas id="cashflowChart"></canvas></div></div></div>
+    <div class="col-lg-4"><div class="card p-4 h-100">
+      <div class="mb-2"><h5 class="card-title-sm">Spending mix</h5><div class="card-sub">By expense category</div></div>
+      <div class="chart-box donut mb-3"><canvas id="categoryChart"></canvas></div>
+      {{ catlist(s.categories, 4) }}</div></div>
+  </div>
+
+  <div class="row g-3 mt-1">
+    <div class="col-lg-7"><div class="card p-4 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <h5 class="card-title-sm">Recent transactions</h5><a href="{{ url_for('transactions') }}" class="small fw-semibold">View all</a></div>
+      {% if recent %}
+      <div class="table-responsive"><table class="table align-middle mb-0"><tbody>
+        {% for t in recent %}
+        <tr><td><div class="fw-semibold">{{ t.category }}</div><small class="text-muted">{{ t.description or '' }}</small></td>
+          <td class="text-muted small">{{ t.date }}</td>
+          <td class="text-end {{ 'amount-income' if t.type=='income' else 'amount-expense' }}">{{ '+' if t.type=='income' else '-' }}{{ t.amount|inr }}</td></tr>
+        {% endfor %}</tbody></table></div>
+      {% else %}<p class="text-muted mb-0">No transactions yet. Add your first income or expense, or load the optional demo data below.</p>{% endif %}
+    </div></div>
+    <div class="col-lg-5"><div class="card p-4 h-100">
+      <h5 class="card-title-sm mb-3"><i class="bi bi-lightbulb text-warning"></i> Insights for you</h5>
+      {% for r in s.recommendations[:3] %}<div class="rec-item"><i class="bi bi-check2-circle"></i><span>{{ r }}</span></div>{% endfor %}
+      <a href="{{ url_for('analysis') }}" class="small fw-semibold mt-1">See full analysis →</a></div></div>
+  </div>
+
+  <div class="d-flex flex-wrap gap-2 mt-3 align-items-center">
+    {% if s.count == 0 %}
+    <form method="post" action="{{ url_for('load_demo_data') }}"><button class="btn btn-outline-secondary btn-sm"><i class="bi bi-database-add"></i> Load Demo Data (optional)</button></form>
+    {% endif %}
+    {% if demo_count %}
+    <form method="post" action="{{ url_for('remove_demo') }}"><button class="btn btn-outline-danger btn-sm"><i class="bi bi-trash"></i> Remove Demo Data</button></form>
+    <span class="pill pill-warning">Demo Data in use</span>
+    {% endif %}
+  </div>
+  <p class="disclaimer mt-3 mb-0"><i class="bi bi-info-circle"></i> {{ disclaimer }}</p>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

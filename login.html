@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Login{% endblock %}
+{% block content %}
+<div class="container"><div class="card auth-card p-4">
+  <h3 class="page-title text-center mb-3">Login</h3>
+  <form method="post" novalidate>
+    <div class="mb-3"><label class="form-label">Email</label>
+      <input type="email" name="email" class="form-control" value="{{ form.get('email','') }}" required></div>
+    <div class="mb-3"><label class="form-label">Password</label>
+      <input type="password" name="password" class="form-control" required></div>
+    <button class="btn btn-teal w-100 mb-2">Login</button>
+    <a href="{{ url_for('register') }}" class="btn btn-outline-teal w-100">Create Account</a>
+  </form>
+</div></div>
+{% endblock %}

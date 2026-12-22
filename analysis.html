@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Financial Analysis{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="page-title mb-0">Financial Analysis</h2><span class="pill pill-{{ s.status_class }}">{{ s.status_text }}</span></div>
+
+  <div class="row g-3 row-cols-2 row-cols-lg-3">
+    {% for l, v in [('Total Income', s.income|inr), ('Total Expenses', s.expenses|inr), ('Balance', s.balance|inr),
+                    ('Savings', s.balance|inr), ('Savings Percentage', s.savings_pct ~ '%'), ('Expense Ratio', s.expense_ratio ~ '%')] %}
+    <div class="col"><div class="card stat-card p-3 h-100"><div class="label">{{ l }}</div><div class="value">{{ v }}</div></div></div>
+    {% endfor %}
+  </div>
+
+  <div class="row g-3 mt-1">
+    <div class="col-lg-6"><div class="card p-4 h-100"><h5 class="card-title-sm mb-3">Income vs Expenses</h5><div class="chart-box"><canvas id="incomeExpenseChart"></canvas></div></div></div>
+    <div class="col-lg-6"><div class="card p-4 h-100"><h5 class="card-title-sm mb-3">Expenses by Category</h5>
+      <div class="chart-box"><canvas id="categoryChart"></canvas></div></div></div>
+    <div class="col-lg-7"><div class="card p-4 h-100"><h5 class="card-title-sm mb-3">Monthly Income vs Expenses</h5><div class="chart-box"><canvas id="monthlyChart"></canvas></div></div></div>
+    <div class="col-lg-5"><div class="card p-4 h-100"><h5 class="card-title-sm mb-3">Category breakdown</h5>
+      {% for c in s.categories %}
+      <div class="cat-row mb-3">
+        <div class="d-flex justify-content-between small mb-1"><span><span class="dot me-2" style="background:{{ c.color }}"></span>{{ c.name }}</span>
+          <span class="fw-semibold">{{ c.total|inr }} <span class="text-muted">· {{ c.pct }}%</span></span></div>
+        <div class="bar"><span style="width:{{ c.pct }}%;background:{{ c.color }}"></span></div></div>
+      {% else %}<p class="text-muted mb-0">No expenses recorded yet.</p>{% endfor %}</div></div>
+  </div>
+
+  <div class="row g-3 mt-1">
+    <div class="col-lg-6"><div class="card p-4 h-100">
+      <h5 class="card-title-sm">Educational Financial Risk Assessment</h5>
+      <div class="alert alert-{{ s.risk_class }} fw-bold text-center fs-5 my-3 mb-3">{{ s.risk }}</div>
+      <ul class="list-group list-group-flush">
+        <li class="list-group-item bg-transparent d-flex justify-content-between">Savings percentage <strong>{{ s.savings_pct }}%</strong></li>
+        <li class="list-group-item bg-transparent d-flex justify-content-between">Expense-to-income ratio <strong>{{ s.expense_ratio }}%</strong></li>
+        <li class="list-group-item bg-transparent d-flex justify-content-between">Expense transactions <strong>{{ s.expense_count }}</strong></li>
+        <li class="list-group-item bg-transparent d-flex justify-content-between">Highest spending category
+          <strong>{{ s.top_category or 'N/A' }}{% if s.top_category %} ({{ s.top_amount|inr }}){% endif %}</strong></li>
+      </ul></div></div>
+    <div class="col-lg-6"><div class="card p-4 h-100">
+      <h5 class="card-title-sm mb-3"><i class="bi bi-lightbulb text-warning"></i> Recommendations</h5>
+      {% for r in s.recommendations %}<div class="rec-item"><i class="bi bi-check2-circle"></i><span>{{ r }}</span></div>{% endfor %}</div></div>
+  </div>
+  <p class="disclaimer mt-3 mb-0"><i class="bi bi-info-circle"></i> {{ disclaimer }}</p>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

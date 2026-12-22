@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Add Expense{% endblock %}
+{% block content %}
+<div class="container py-4"><div class="card p-4 mx-auto" style="max-width:560px">
+  <h3 class="page-title mb-3">Add Expense</h3>
+  <form method="post" novalidate>
+    <div class="mb-3"><label class="form-label">Amount (₹)</label>
+      <input type="number" name="amount" step="0.01" min="0.01" class="form-control" value="{{ form.get('amount','') }}" required></div>
+    <div class="mb-3"><label class="form-label">Category</label>
+      <select name="category" class="form-select" required>
+        <option value="">Select...</option>
+        {% for o in options %}<option value="{{ o }}" {{ 'selected' if form.get('category')==o }}>{{ o }}</option>{% endfor %}
+      </select></div>
+    <div class="mb-3"><label class="form-label">Date</label>
+      <input type="date" name="date" class="form-control" value="{{ form.get('date', today) }}" required></div>
+    <div class="mb-3"><label class="form-label">Description</label>
+      <input type="text" name="description" maxlength="200" class="form-control" value="{{ form.get('description','') }}"></div>
+    <button class="btn btn-danger">Save</button>
+    <a href="{{ url_for('dashboard') }}" class="btn btn-light">Cancel</a>
+  </form>
+</div></div>
+{% endblock %}

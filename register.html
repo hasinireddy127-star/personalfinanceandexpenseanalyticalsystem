@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Register{% endblock %}
+{% block content %}
+<div class="container"><div class="card auth-card p-4">
+  <h3 class="page-title text-center mb-3">Create Account</h3>
+  <form method="post" novalidate>
+    <div class="mb-3"><label class="form-label">Full Name</label>
+      <input type="text" name="name" class="form-control" value="{{ form.get('name','') }}" required></div>
+    <div class="mb-3"><label class="form-label">Email</label>
+      <input type="email" name="email" class="form-control" value="{{ form.get('email','') }}" required></div>
+    <div class="mb-3"><label class="form-label">Password</label>
+      <input type="password" name="password" class="form-control" minlength="6" required>
+      <div class="form-text">At least 6 characters.</div></div>
+    <div class="mb-3"><label class="form-label">Confirm Password</label>
+      <input type="password" name="confirm_password" class="form-control" required></div>
+    <button class="btn btn-teal w-100">Register</button>
+  </form>
+  <p class="text-center mt-3 mb-0">Already have an account? <a href="{{ url_for('login') }}">Login</a></p>
+</div></div>
+{% endblock %}
